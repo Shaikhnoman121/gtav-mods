@@ -1,0 +1,25 @@
+name: Build Android .so Mods
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+      - name: Compile libmenyoo.so & killcam.so
+        run: |
+          CLANG="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+          $CLANG -shared -fPIC -O2 -nostdlib -ffreestanding -fno-stack-protector -I. \
+            -Wl,-z,max-page-size=16384 -Wl,-soname,libmenyoo.so -L. menyoo.c -lc -llog -ldl -o libmenyoo.so
+          $CLANG -shared -fPIC -O2 -nostdlib -ffreestanding -fno-stack-protector -I. \
+            -Wl,-z,max-page-size=16384 -Wl,-soname,killcam.so -L. killcam_plugin.c -lc -llog -ldl -o killcam.so
+      - name: Download .so Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-mods
+          path: |
+            libmenyoo.so
+            killcam.so
