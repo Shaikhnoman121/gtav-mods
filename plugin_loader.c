@@ -1,6 +1,5 @@
 // plugin_loader.c - loads libkillcam.so directly from APK lib/arm64-v8a/
 #include <dlfcn.h>
-#include <stdio.h>
 #include <string.h>
 
 struct PluginHost {
@@ -34,7 +33,7 @@ static void plugins_scan_and_load(void) {
     if (!h) return;
 
     LoadedPlugin *p = &g_plugins[g_plugins_n];
-    snprintf(p->name, sizeof(p->name), "libkillcam.so");
+    strcpy(p->name, "libkillcam.so");
     p->handle = h;
     p->init = (void (*)(u64, struct PluginHost *))dlsym(h, "plugin_init");
     p->tick = (void (*)(int, u64))dlsym(h, "plugin_tick");
@@ -43,7 +42,7 @@ static void plugins_scan_and_load(void) {
     g_plugins_n++;
 }
 
-static void plugins_tick_all(int now) {
+static void plugins_tick(int now) {
     plugins_scan_and_load();
     for (int i = 0; i < g_plugins_n; i++) {
         if (g_plugins[i].tick) g_plugins[i].tick(now, g_base);
@@ -58,7 +57,7 @@ static void sub_plugin_detail(void) {
     else m_break("No settings menu");
 }
 
-static void sub_plugins_manager(void) {
+static void sub_plugins(void) {
     m_title("External Plugins (.so)");
     plugins_scan_and_load();
     if (g_plugins_n == 0) {
